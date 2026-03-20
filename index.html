@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@remnote/plugin-sdk@latest/dist/main.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; color: #333; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .tag-card { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .tag-info { display: flex; flex-direction: column; }
+        .tag-name { font-weight: 600; font-size: 16px; color: #1a1a1a; }
+        .tag-count { font-size: 12px; color: #6c757d; margin-top: 4px; }
+        .empty-badge { background: #fff1f0; color: #ff4d4f; font-size: 11px; padding: 2px 6px; border-radius: 4px; border: 1px solid #ffa39e; margin-left: 8px; }
+        button { cursor: pointer; border: none; border-radius: 6px; transition: 0.2s; }
+        .refresh-btn { background: #3b82f6; color: white; padding: 8px 16px; font-weight: 500; }
+        .del-btn { background: #fee2e2; color: #ef4444; padding: 6px 12px; font-size: 13px; }
+        .del-btn:hover { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🏷️ 标签库整理</h2>
+        <button class="refresh-btn" onclick="renderTags()">刷新列表</button>
+    </div>
+    <div id="tag-list">正在扫描知识库...</div>
+
+    <script>
+        // 初始化 SDK
+        async function renderTags() {
+            const container = document.getElementById('tag-list');
+            try {
+                // 获取所有标签 Power-up 相关的 Rem
+                const tagPowerup = await remnote.powerup.getPowerupByCode('Tag');
+                const allTags = await tagPowerup.taggedRem();
+                
+                if (allTags.length === 0) {
+                    container.innerHTML = "未发现任何标签。";
+                    return;
+                }
+
+                container.innerHTML = '';
+                // 排序：引用数为0的排在前面
+                allTags.sort((a, b) => a.taggedRem.length - b.taggedRem.length);
+
+                for (const tag of allTags) {
+                    const count = tag.taggedRem ? tag.taggedRem.length : 0;
+                    const card = document.createElement('div');
+                    card.className = 'tag-card';
+                    card.innerHTML = `
+                        <div class="tag-info">
+                            <div class="tag-name">
+                                ${tag.text[0] || '未命名'} 
+                                ${count === 0 ? '<span class="empty-badge">未使用</span>' : ''}
+                            </div>
+                            <div class="tag-count">被引用次数: ${count}</div>
+                        </div>
+                        <button class="del-btn" onclick="deleteTag('${tag._id}')">彻底删除</button>
+                    `;
+                    container.appendChild(card);
+                }
+            } catch (e) {
+                container.innerHTML = "加载失败: " + e.message;
+            }
+        }
+
+        async function deleteTag(id) {
+            if (confirm("确定要删除吗？这将从全库移除该标签节点。")) {
+                await remnote.rem.remove(id);
+                renderTags();
+            }
+        }
+
+        // 启动执行
+        renderTags();
+    </script>
+</body>
+</html>

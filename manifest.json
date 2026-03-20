@@ -1,0 +1,29 @@
+{
+  "name": "高级标签管理器",
+  "id": "advanced-tag-manager-final-v3",
+  "author": "AI Assistant",
+  "description": "查看全库标签，一键清理 0 引用标签，支持彻底删除。",
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 1
+  },
+  "manifestVersion": 1,
+  "repoUrl": "https://github.com/selanlf/my-remnote-tags",
+  "enableOnMobile": true,
+  "requestNative": false,
+  "requiredScopes": [
+    {
+      "type": "All",
+      "level": "ReadCreateModifyDelete"
+    }
+  ],
+  "widgets": [
+    {
+      "name": "标签管理面板",
+      "id": "tag-manager-widget",
+      "type": "floatingWindow",
+      "location": "top_bar"
+    }
+  ]
+}
